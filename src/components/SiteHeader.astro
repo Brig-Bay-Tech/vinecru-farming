@@ -1,0 +1,22 @@
+---
+interface Props {
+  current?: 'blog';
+}
+
+const { current } = Astro.props;
+---
+<nav id="nav">
+  <a href="/" class="nav-logo">
+    <img src="/images/logo-white.png" alt="VineCru Farming Company">
+  </a>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="/#about">About</a></li>
+    <li><a href="/#services">Services</a></li>
+    <li><a href="/#regions">Regions</a></li>
+    <li><a href="/blog/" aria-current={current === 'blog' ? 'page' : undefined}>Blog</a></li>
+    <li><a href="/#contact" class="nav-cta">Get in Touch</a></li>
+  </ul>
+  <button class="nav-toggle" id="navToggle" type="button" aria-label="Menu" aria-expanded="false">
+    <span></span><span></span><span></span>
+  </button>
+</nav>

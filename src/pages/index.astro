@@ -96,7 +96,7 @@ nav.scrolled .nav-logo img { height: 70px; }
 
 .nav-links {
   display: flex;
-  gap: 2.5rem;
+  gap: 2rem;
   list-style: none;
 }
 .nav-links a {
@@ -674,11 +674,22 @@ footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 1.5rem;
 }
 footer img {
   height: 28px;
   opacity: 0.5;
 }
+footer a {
+  color: rgba(255,255,255,0.45);
+  text-decoration: none;
+  font-family: var(--sans);
+  font-weight: 300;
+  font-size: 0.75rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+footer a:hover { color: #fff; }
 footer p {
   font-family: var(--sans);
   font-weight: 300;
@@ -716,6 +727,10 @@ footer p {
 @media (max-width: 768px) {
   nav { padding: 0.75rem 1.2rem; }
   nav.scrolled { padding: 0.5rem 1.2rem; }
+  nav:has(.nav-links.open) {
+    backdrop-filter: none;
+    background: transparent;
+  }
   .nav-logo img { height: 90px; }
   nav.scrolled .nav-logo img { height: 50px; }
   .nav-links { display: none; }
@@ -784,6 +799,7 @@ footer p {
     <li><a href="#about">About</a></li>
     <li><a href="#services">Services</a></li>
     <li><a href="#regions">Regions</a></li>
+    <li><a href="/blog/">Blog</a></li>
     <li><a href="#contact" class="nav-cta">Get in Touch</a></li>
   </ul>
   <div class="nav-toggle" id="navToggle" aria-label="Menu">
@@ -962,6 +978,7 @@ footer p {
 <!-- Footer -->
 <footer>
   <img src="/images/logo-white.png" alt="VineCru">
+  <a href="/blog/">Blog</a>
   <p>&copy; 2026 VineCru Farming Company. All rights reserved.</p>
 </footer>
 

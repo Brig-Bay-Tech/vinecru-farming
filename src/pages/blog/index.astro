@@ -1,0 +1,155 @@
+---
+import { getCollection } from 'astro:content';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import { formatBlogDate, postPath } from '../../utils/blog';
+
+const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+);
+
+const title = 'Vineyard Field Notes — VineCru Farming Company';
+const description =
+  'Seasonal vineyard notes from VineCru Farming Company on Sonoma and Napa County pruning, canopy, irrigation, and harvest timing.';
+---
+<SiteLayout title={title} description={description} canonicalPath="/blog/" current="blog">
+  <section class="blog-index-hero">
+    <p class="section-label">Blog</p>
+    <h1>Field notes from <em>Sonoma & Napa</em></h1>
+    <p>Practical vineyard writing from the crew that farms these counties. Each note is tied to a season, a place, and the varieties in the ground.</p>
+  </section>
+
+  <section class="blog-index">
+    {posts.length === 0 ? (
+      <p class="blog-empty">New field notes are on the way. Call (707) 694-6920 if you want to talk through a block now.</p>
+    ) : (
+      <div class="blog-grid">
+        {posts.map((post) => (
+          <article class="blog-card">
+            <p class="blog-card-meta">
+              <time datetime={post.data.pubDate.toISOString()}>{formatBlogDate(post.data.pubDate)}</time>
+              <span>{post.data.season}</span>
+            </p>
+            <h2><a href={postPath(post.id)}>{post.data.title}</a></h2>
+            <p class="blog-card-towns">{post.data.towns.join(' · ')}</p>
+            <p class="blog-card-desc">{post.data.description}</p>
+            <a class="blog-card-link" href={postPath(post.id)}>Read the note</a>
+          </article>
+        ))}
+      </div>
+    )}
+  </section>
+</SiteLayout>
+
+<style>
+  .blog-index-hero {
+    background: var(--charcoal);
+    color: #fff;
+    padding: 9.5rem 6vw 4.5rem;
+  }
+
+  .blog-index-hero .section-label {
+    color: rgba(255,255,255,0.35);
+  }
+
+  .blog-index-hero .section-label::before {
+    background: rgba(255,255,255,0.2);
+  }
+
+  .blog-index-hero h1 {
+    font-family: var(--serif);
+    font-weight: 300;
+    font-size: clamp(2.4rem, 5vw, 4.2rem);
+    line-height: 1.1;
+    margin-bottom: 1.25rem;
+  }
+
+  .blog-index-hero h1 em {
+    font-style: italic;
+    color: rgba(255,255,255,0.85);
+  }
+
+  .blog-index-hero p:last-child {
+    max-width: 560px;
+    font-weight: 300;
+    line-height: 1.7;
+    color: rgba(255,255,255,0.62);
+  }
+
+  .blog-index {
+    padding: 4.5rem 6vw 6rem;
+    background: var(--cream);
+  }
+
+  .blog-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .blog-card {
+    background: var(--stone);
+    padding: 2.2rem 2rem;
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+  }
+
+  .blog-card-meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    font-size: 0.72rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--taupe);
+    margin-bottom: 1.1rem;
+  }
+
+  .blog-card h2 {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: 1.8rem;
+    line-height: 1.2;
+    margin-bottom: 0.85rem;
+  }
+
+  .blog-card h2 a {
+    color: var(--charcoal);
+    text-decoration: none;
+  }
+
+  .blog-card h2 a:hover { color: var(--wine); }
+
+  .blog-card-towns {
+    font-size: 0.82rem;
+    letter-spacing: 0.04em;
+    color: var(--olive);
+    margin-bottom: 1rem;
+  }
+
+  .blog-card-desc {
+    font-weight: 300;
+    line-height: 1.7;
+    color: var(--warm-black);
+    margin-bottom: 1.5rem;
+    flex: 1;
+  }
+
+  .blog-card-link {
+    font-size: 0.75rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--wine);
+    text-decoration: none;
+  }
+
+  .blog-empty {
+    font-weight: 300;
+    color: var(--taupe);
+  }
+
+  @media (max-width: 768px) {
+    .blog-index-hero { padding: 7.5rem 1.5rem 3rem; }
+    .blog-index { padding: 3rem 1.5rem 4rem; }
+  }
+</style>
