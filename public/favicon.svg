@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <g fill="none" stroke="#1a1a1a" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round" transform="translate(4, 2) scale(0.75)">
+    <!-- Grape leaf shape -->
+    <path d="M16 4 C10 4, 4 8, 3 14 C2 18, 4 22, 8 25 C10 27, 13 28, 16 28 C19 28, 22 27, 24 25 C28 22, 30 18, 29 14 C28 8, 22 4, 16 4Z"/>
+    <!-- Center vein -->
+    <line x1="16" y1="4" x2="16" y2="28"/>
+    <!-- Left veins -->
+    <line x1="16" y1="10" x2="7" y2="14"/>
+    <line x1="16" y1="16" x2="6" y2="22"/>
+    <!-- Right veins -->
+    <line x1="16" y1="10" x2="25" y2="14"/>
+    <line x1="16" y1="16" x2="26" y2="22"/>
+    <!-- Stem -->
+    <path d="M16 28 C16 30, 15 32, 14 33" stroke-width="0.6"/>
+    <!-- Leaf lobes -->
+    <path d="M8 10 C6 8, 6 6, 8 5"/>
+    <path d="M24 10 C26 8, 26 6, 24 5"/>
+    <path d="M5 18 C3 17, 2 15, 3 13"/>
+    <path d="M27 18 C29 17, 30 15, 29 13"/>
+  </g>
+</svg>
