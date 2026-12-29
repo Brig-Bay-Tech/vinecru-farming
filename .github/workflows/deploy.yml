@@ -32,8 +32,92 @@ jobs:
         run: npm run build
 
       - name: Deploy to Cloudflare Pages
+        id: deploy
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: "612be1b66e54f34af298ff48c7a0fe05"
+          workingDirectory: .
           command: pages deploy dist --project-name=vinecru-farming --branch=main
+
+      - name: Smoke test live deployment
+        env:
+          DEPLOYMENT_URL: ${{ steps.deploy.outputs.deployment-url }}
+          ALIAS_URL: ${{ steps.deploy.outputs.pages-deployment-alias-url }}
+        run: |
+          set -euo pipefail
+
+          if [ -z "${DEPLOYMENT_URL}" ]; then
+            echo "Wrangler did not return a deployment URL."
+            exit 1
+          fi
+
+          echo "Deployment URL: ${DEPLOYMENT_URL}"
+          if [ -n "${ALIAS_URL}" ]; then
+            echo "Deployment alias URL: ${ALIAS_URL}"
+          fi
+          {
+            echo "Deployment URL: ${DEPLOYMENT_URL}"
+            if [ -n "${ALIAS_URL}" ]; then
+              echo "Deployment alias URL: ${ALIAS_URL}"
+            fi
+          } >> "${GITHUB_STEP_SUMMARY}"
+
+          retry() {
+            local label="$1"
+            shift
+            local attempt
+            for attempt in 1 2 3 4 5 6 7 8; do
+              if "$@"; then
+                echo "${label}: passed on attempt ${attempt}"
+                return 0
+              fi
+              echo "${label}: attempt ${attempt} failed; retrying..."
+              sleep 5
+            done
+            echo "${label}: failed after retries"
+            return 1
+          }
+
+          check_blog() {
+            local base="${1%/}"
+            local html
+            html="$(curl -fsSL "${base}/blog/")" || return 1
+            # Missing Pages paths return the homepage with HTTP 200, so compare content.
+            printf '%s' "${html}" | grep -Fq "Field notes from" || return 1
+            printf '%s' "${html}" | grep -Fq "Vineyard Field Notes" || return 1
+            if printf '%s' "${html}" | grep -Fq "Your vineyard,"; then
+              echo "${base}/blog/ served homepage content instead of the blog page"
+              return 1
+            fi
+          }
+
+          check_contact() {
+            local base="${1%/}"
+            local body status
+            body="$(mktemp)"
+            status="$(curl -sS -o "${body}" -w "%{http_code}" -X POST "${base}/api/contact" \
+              -H "Content-Type: application/json" \
+              -d '{}')" || return 1
+            if [ "${status}" != "400" ]; then
+              echo "${base}/api/contact returned HTTP ${status}, expected 400"
+              cat "${body}"
+              return 1
+            fi
+            if ! grep -Fq "Name and email required" "${body}"; then
+              echo "${base}/api/contact body did not include 'Name and email required'"
+              cat "${body}"
+              return 1
+            fi
+          }
+
+          retry "Blog page on deployment" check_blog "${DEPLOYMENT_URL}"
+          retry "Contact function on deployment" check_contact "${DEPLOYMENT_URL}"
+
+          if [ -n "${ALIAS_URL}" ] && [ "${ALIAS_URL%/}" != "${DEPLOYMENT_URL%/}" ]; then
+            retry "Blog page on alias" check_blog "${ALIAS_URL}"
+            retry "Contact function on alias" check_contact "${ALIAS_URL}"
+          fi
+
+          retry "Blog page on production" check_blog "https://vinecrufarming.com"
+          retry "Contact function on production" check_contact "https://vinecrufarming.com"
